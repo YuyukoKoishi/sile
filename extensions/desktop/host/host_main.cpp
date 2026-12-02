@@ -31,7 +31,6 @@
 #pragma comment(linker, "\"/manifestdependency:type='win32' name='Microsoft.Windows.Common-Controls' version='6.0.0.0' processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'\"")
 
 #include "desktop_takeover_record.h"
-#include "host/ai/desktop_ai_organizer.h"
 #include "host/desktop_mount.h"
 #include "host/live_wallpaper_watcher.h"
 #include "host/live/widget_data.h"
@@ -58,7 +57,6 @@
 #include "host/overlays/dock_window_preview.h"
 #include "host/video/video_visibility.h"
 #include "host/video/video_wallpaper_controller.h"
-#include "ipc/assistant_availability.h"
 #include "ipc/desktop_ipc.h"
 #include "tests/hosted_edit_checks.h"
 

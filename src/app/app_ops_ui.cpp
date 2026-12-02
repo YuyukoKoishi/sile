@@ -1550,12 +1550,74 @@ void NoteBatchRenameFinished(AppState& s, const ops::FinishedTask& done) {
     if (!it->second.dialog_open) ShowBatchRenameDone(s);   // else when it closes
 }
 
+// 一句话生成步骤: one streamed request to the assistant's model service.
+class BatchRenameAiRequest : public ui::BatchRenameAiTask {
+public:
+    explicit BatchRenameAiRequest(std::shared_ptr<app::ai::ModelStream> stream) : stream_(std::move(stream)) {}
+    ~BatchRenameAiRequest() override { if (stream_) stream_->Cancel(); }
+
+    bool Poll(std::string& reply, std::wstring& error) override {
+        std::vector<app::ai::ModelEvent> events;
+        stream_->Drain(events);
+        for (auto& e : events) {
+            switch (e.kind) {
+            case app::ai::ModelEvent::Kind::Content: text_ += e.text; break;
+            case app::ai::ModelEvent::Kind::Finished:
+                reply = e.content.empty() ? text_ : e.content;
+                return true;
+            case app::ai::ModelEvent::Kind::Failed:
+                error = Reason(e);
+                return true;
+            default: break;
+            }
+        }
+        if (stream_->Ended()) { error = l10n::Get(l10n::StringId::BrAiErrNetwork); return true; }
+        return false;
+    }
+    void Cancel() override { stream_->Cancel(); }
+
+private:
+    static std::wstring Reason(const app::ai::ModelEvent& e) {
+        switch (e.http_status) {
+        case 0: return l10n::Get(l10n::StringId::BrAiErrNetwork);
+        case 401: case 403: return l10n::Get(l10n::StringId::BrAiErrKey);
+        case 402: return l10n::Get(l10n::StringId::BrAiErrBalance);
+        case 429: case 500: case 502: case 503: return l10n::Get(l10n::StringId::BrAiErrBusy);
+        default: {
+            wchar_t buf[128]{};
+            _snwprintf_s(buf, _TRUNCATE, l10n::Get(l10n::StringId::BrAiErrHttp).c_str(), e.http_status);
+            return buf;
+        }
+        }
+    }
+    std::shared_ptr<app::ai::ModelStream> stream_;
+    std::string text_;
+};
+
 static size_t SubmitBatchRename(AppState& s, const std::vector<std::wstring>& paths, app::Tab* select_in,
                                 const app::rename::Preset* preset = nullptr) {
     if (paths.size() < 2) return 0;
     ui::BatchRenameDialogOptions options;
     if (preset) options.preset = *preset;
     size_t renamed = 0;
+    options.ai_enabled = AiAssistantEnabled(s);
+    // Keep the entry visible when enabled but not yet connected.
+    if (options.ai_enabled && AiAgentConnected()) {
+        options.ai_model = AiChatModelId(s);
+        options.ai_start = [&s](const std::string& body, std::wstring& error) -> std::shared_ptr<ui::BatchRenameAiTask> {
+            if (!AiAssistantEnabled(s)) { error = l10n::Get(l10n::StringId::BrAiNoConn); return nullptr; }
+            std::wstring key;
+            if (!app::ai::LoadModelKey(key)) { error = l10n::Get(l10n::StringId::BrAiNoConn); return nullptr; }
+            app::ai::ModelEndpoint endpoint;
+            endpoint.base_url = AiAgentBaseUrl();
+            endpoint.key = std::move(key);
+            auto stream = app::ai::ModelStream::Start(std::move(endpoint),
+                                                      app::ai::WithoutThinking(app::ai::CurrentProvider(), body));
+            if (!stream) { error = l10n::Get(l10n::StringId::BrAiErrNetwork); return nullptr; }
+            return std::make_shared<BatchRenameAiRequest>(std::move(stream));
+        };
+        options.ai_provider = app::ai::ProviderName(app::ai::CurrentProvider());
+    }
     // 按内容命名: text through the content-search reader (PDF and Office in
     // the sandboxed parser), never the file itself.
     options.can_read = [](const std::wstring& ext) { return index::IsIndexedContentExtension(ext); };

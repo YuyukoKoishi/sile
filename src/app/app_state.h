@@ -796,6 +796,7 @@ struct AppState : AppCoreOwner {
     bool tagRenameIgnoreKillFocus = false;
     HFONT editFont = nullptr;
     HBRUSH editBrush = nullptr;
+    AiAssistantState aiAssistant;   // Pulse 助手 (ai_assistant.h)
 
     // Stage 1B-2: Fluent menus, OLE drag & drop, breadcrumb segments.
     std::unique_ptr<ui::FluentMenu> menu;

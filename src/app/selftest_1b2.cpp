@@ -5879,6 +5879,51 @@ bool AsPump(const std::function<bool()>& done, DWORD ms, const std::function<voi
 
 } // namespace
 
+// P3: the assistant's gate per action and find_actions' rows.
+// Task 46: the 重复文件 tab's keep rules (flow E's): organised folder › clean
+// name › earliest or newest; two organised folders keep one each.
+void TestDupKeepRules() {
+    namespace ai = app::ai;
+    const auto file = [](const wchar_t* path, uint64_t mtime, bool organized, bool clean) {
+        ai::DupFile f;
+        f.path = path;
+        f.bytes = 100;
+        f.mtime = mtime;
+        f.organized = organized;
+        f.clean = clean;
+        return f;
+    };
+    ai::DupGroup g;
+    g.files = {file(L"D:\\dl\\a (1).txt", 1, false, false), file(L"D:\\dl\\a.txt", 2, false, true)};
+    ai::ApplyKeepRules(g, false);
+    Check(g.files[1].keep && !g.files[0].keep && g.why == ai::DupWhy::CleanName && g.Extra() == 1 && g.ExtraBytes() == 100,
+          L"dup rules: a clean name beats an older copy");
+    g.files = {file(L"D:\\dl\\r.docx", 1, false, true), file(L"D:\\work\\q3\\r.docx", 5, true, true)};
+    ai::ApplyKeepRules(g, false);
+    Check(g.files[1].keep && g.why == ai::DupWhy::Organized, L"dup rules: the sorted folder's copy stays");
+    g.files = {file(L"D:\\dl\\demo.mp4", 1, false, true), file(L"D:\\dl\\other.mp4", 9, false, true)};
+    ai::ApplyKeepRules(g, false);
+    const bool oldest = g.files[0].keep && g.why == ai::DupWhy::Earliest;
+    ai::ApplyKeepRules(g, true);
+    Check(oldest && g.files[1].keep && !g.files[0].keep && g.why == ai::DupWhy::Newest,
+          L"dup rules: rule 3 keeps the oldest, or the newest when asked");
+    g.files = {file(L"D:\\p\\A\\t.jpg", 1, true, true), file(L"D:\\p\\B\\t.jpg", 1, true, true),
+               file(L"D:\\dl\\t.jpg", 1, false, true)};
+    ai::ApplyKeepRules(g, false);
+    Check(g.both && g.Kept() == 2 && !g.files[2].keep && g.why == ai::DupWhy::Both,
+          L"dup rules: two sorted folders both keep theirs");
+    g.files = {file(L"D:\\dl\\a (1).txt", 1, false, false), file(L"D:\\dl\\a.txt", 2, false, true)};
+    ai::ApplyKeepRules(g, false);
+    ai::PickKeeper(g, 0);
+    ai::ApplyKeepRules(g, true);
+    Check(g.picked && g.files[0].keep && !g.files[1].keep && g.why == ai::DupWhy::Picked,
+          L"dup rules: the user's pick survives a rule change");
+    json::Value out;
+    Check(app::dup::Finished(0) && !app::dup::ResultJson(0, out) && app::dup::Summary(0).empty() &&
+              !app::dup::IsDupTab(L"pulse:ai-list:0"),
+          L"dup tab: an unknown run is over and has no result");
+}
+
 void TestActionPolicy() {
     namespace act = app::actions;
     const auto gate = [](std::string_view id, std::wstring_view target = {}) { return act::AiPolicy(id, target).gate; };
@@ -9883,6 +9928,7 @@ int RunSelfTest1B2() {
         wcscmp(test_case, L"action-state") == 0) {
         TestActionState();
         TestActionPolicy();
+        TestDupKeepRules();
         TestActionArgs();
         TestFilePlans();
         TestMcpRunActions();
@@ -10041,6 +10087,7 @@ int RunSelfTest1B2() {
     TestSplitLayout();
     TestActionState();
     TestActionPolicy();
+    TestDupKeepRules();
     TestActionArgs();
     TestFilePlans();
     TestMcpRunActions();

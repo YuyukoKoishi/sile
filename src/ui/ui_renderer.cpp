@@ -285,6 +285,12 @@ D2D1_RECT_F MainRenderer::AiFloatingArea(float w, float h) const {
     return D2D1::RectF(0.0f, title_bar_height_, w, h - status_height_);
 }
 
+void MainRenderer::SetAiPanel(bool open, AiPanelMode mode, bool animate) {
+    ai_panel_.SetState(open, mode, animate);
+    ai_rail_ = open && mode == AiPanelMode::Docked;
+    ApplySidebarCollapse(animate);
+}
+
 void MainRenderer::SetSidebarCollapsed(bool on, bool animate) {
     user_sidebar_collapsed_ = on;
     ApplySidebarCollapse(animate);
@@ -1674,6 +1680,11 @@ void MainRenderer::Render(const WindowViewModel& vm, const D2D1_RECT_F& rect,
         if (ai_panel_.Visible()) {
             // Docked: the column at the left edge, Settings moved right of it
             // (vm.settings_inset_left); floating: over Settings as elsewhere.
+            const float dock = AiDockWidth(rect.right);
+            ai_panel_.Draw(compositor_, vm.ai_panel, theme,
+                           D2D1::RectF(rect.left, title_bar_height_, rect.left + dock, rect.bottom - status_height_),
+                           AiPanelView::DockTargetWidth(rect.right, kSidebarRailWidthDip * scale_, scale_),
+                           AiFloatingArea(rect.right, rect.bottom), scale_, motion_now_);
         }
         DrawStatusBar(vm, rect, theme);
     } else {
@@ -1695,6 +1706,11 @@ void MainRenderer::Render(const WindowViewModel& vm, const D2D1_RECT_F& rect,
         PULSE_SCENE_MARK("scene_panes");
         if (vm.details_visible) DrawDetailsPanel(vm, rect, theme);
         else details_preview_bounds_ = {};
+        if (ai_panel_.Visible()) {
+            ai_panel_.Draw(compositor_, vm.ai_panel, theme, AiColumnRect(rect.right, rect.bottom),
+                           AiPanelView::DockTargetWidth(rect.right, kSidebarRailWidthDip * scale_, scale_),
+                           AiFloatingArea(rect.right, rect.bottom), scale_, motion_now_);
+        }
         if (SelectionChipFloats() && !vm.toolbar_drop_mode)
             DrawSelectionChip(vm, FloatingSelectionChip(rect.right, rect.bottom, vm.pane.selected_count,
                                                         static_cast<int>(vm.selection_actions.size())), theme, true);

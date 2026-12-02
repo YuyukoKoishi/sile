@@ -23,7 +23,6 @@
 #include <pulse/workbench.h>
 
 #include "desktop_takeover_record.h"
-#include "ipc/assistant_availability.h"
 #include "ipc/desktop_ipc.h"
 #include "plugin/settings_page.h"
 #include "plugin/host_job.h"

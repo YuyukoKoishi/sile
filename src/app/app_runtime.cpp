@@ -796,6 +796,19 @@ void FillPaneSlots(AppState& s, ui::WindowViewModel& vm) {
                     checked_at = now;
                 }
                 vm.settings_content_pack_state = content_state;
+                // The AI pack likewise, and again as soon as a download ends.
+                static uint64_t ai_checked_at = 0;
+                static bool ai_was_installing = false;
+                static int ai_state = static_cast<int>(app::AiPackState::Missing);
+                const bool ai_installing = AiPackInstalling();
+                if (!ai_checked_at || now - ai_checked_at >= 2000 || ai_installing != ai_was_installing) {
+                    ai_state = static_cast<int>(app::QueryAiPackState());
+                    ai_checked_at = now;
+                    ai_was_installing = ai_installing;
+                }
+                vm.settings_ai_pack_state = ai_state;
+                vm.settings_ai_pack_installing = ai_installing;
+                vm.settings_ai_pack_progress = ai_installing ? AiPackInstallProgress() : 0.0f;
             }
             if (vm.settings_page == 5 || vm.settings_page == 8) {
                 // Cached in the controller: the disk is read at most every 2 s.

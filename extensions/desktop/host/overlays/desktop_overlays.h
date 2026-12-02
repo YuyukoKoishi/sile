@@ -16,7 +16,6 @@
 #include <dcomp.h>
 #include <wrl/client.h>
 
-#include "host/ai/desktop_ai_organizer.h"
 #include "host/live/dock_system_provider.h"
 #include "host/model/desktop_model.h"
 #include "host/overlays/desktop_menu_policy.h"
