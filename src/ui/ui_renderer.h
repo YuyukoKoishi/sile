@@ -21,6 +21,7 @@
 #include "link_pill.h"
 #include "ui_view_morph.h"
 #include "group_wheel.h"
+#include "ai_panel_view.h"
 #include "window_overview_view.h"
 #include "window_switcher_view.h"
 #include "tab_mru_view.h"

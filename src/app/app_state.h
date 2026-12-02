@@ -47,6 +47,7 @@
 #include "context_menu_controller.h"
 #include "shell_verbs.h"
 #include "app_prefs.h"
+#include "ai_assistant.h"
 #include "explorer_window_takeover.h"
 #include "shell_window_registry.h"
 #include "saved_search.h"

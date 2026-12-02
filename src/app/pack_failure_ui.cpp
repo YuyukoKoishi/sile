@@ -1,4 +1,6 @@
 #include "pack_failure_ui.h"
+#include "ai_pack.h"
+#include "ai_pack_ui.h"
 #include "app_internal.h"
 #include "app_messages.h"
 #include "app_updates.h"

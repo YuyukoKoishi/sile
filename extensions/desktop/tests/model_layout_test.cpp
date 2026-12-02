@@ -1,4 +1,5 @@
 // model_layout_test.cpp - Deterministic unit tests for pulse::desktop::model & ai
+#include "../host/ai/desktop_ai_organizer.h"
 #include "../host/model/desktop_model.h"
 
 #include <wincrypt.h>

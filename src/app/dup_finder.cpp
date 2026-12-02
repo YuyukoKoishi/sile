@@ -2,6 +2,8 @@
 // else runs on the UI thread of the window that started it.
 #include "dup_finder.h"
 
+#include "ai_cleanup_scan.h"
+#include "ai_dup_scan.h"
 #include "app_internal.h"
 #include "app_messages.h"
 #include "app_model.h"

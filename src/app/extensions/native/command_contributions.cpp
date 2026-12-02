@@ -10,6 +10,7 @@
 #include "../../../../sdk/native/include/pulse/icons.h"
 #include "../seven_zip_menu_projection.h"
 #include "../seven_zip_menu_settings.h"
+#include "../../ai_assistant.h"
 #include "../../app_navigation.h"
 #include "../../open_routing.h"
 #include "../../../ops/archive_open_fallback.h"

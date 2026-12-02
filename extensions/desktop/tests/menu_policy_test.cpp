@@ -1,4 +1,5 @@
 #include "host/overlays/desktop_overlays.h"
+#include "ipc/assistant_availability.h"
 #include "../../../src/common/utf8_file.h"
 #include <filesystem>
 #include <cstdio>

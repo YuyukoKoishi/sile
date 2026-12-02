@@ -10,6 +10,8 @@
 #include "extension_store_view.h"
 #include "sysctx_view.h"
 #include "shortcuts_view.h"
+#include "ai_settings_view.h"
+#include "ai_panel_view.h"
 #include "view_layout.h"
 #include "git_mark.h"
 #include "mtime_hint.h"

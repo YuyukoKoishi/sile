@@ -10,6 +10,7 @@
 
 #include "../common/windows_compat.h"
 #include "../common/localization.h"
+#include "../app/ai_question_specs.h"
 #include "../app/extensions/transfer_confirmation.h"
 #include "../ui/confirm_dialog.h"
 #include "../ui/confirm_dialog_view.h"

@@ -28,6 +28,7 @@
 #include "tag_query.h"
 #include "network_connect.h"
 #include "app_network_page.h"
+#include "ai_cleanup_scan.h"
 #include "dup_finder.h"
 #include "../fs/bitlocker_volume.h"
 #include "../fs/device_path.h"
