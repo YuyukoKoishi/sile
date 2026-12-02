@@ -10,8 +10,6 @@
 #include "extension_store_view.h"
 #include "sysctx_view.h"
 #include "shortcuts_view.h"
-#include "ai_settings_view.h"
-#include "ai_panel_view.h"
 #include "view_layout.h"
 #include "git_mark.h"
 #include "mtime_hint.h"
@@ -254,8 +252,6 @@ struct TagQueryChipView {
     int count = -1;         // 细分 chips: the items it keeps
 };
 
-struct AiListOverlay;
-
 struct PaneViewModel {
     // -1 follows the application; embedded dialogs override only their own pane.
     int show_file_extensions = -1;
@@ -342,9 +338,6 @@ struct PaneViewModel {
     // Rows being deleted: they slide out and fade from leaving_since (NowMs).
     std::unordered_set<std::wstring> leaving_names;
     uint64_t leaving_since = 0;
-    // Pulse 助手 working on this folder: read walk, destination tags, the
-    // sort's motion (ai_list_overlay.h).
-    std::shared_ptr<const AiListOverlay> ai_list;
     // Rows a drag just dropped here: hidden while the drag's cards fly to
     // them, faded in from landing_reveal_at (NowMs; 0 = cards not sent yet).
     std::unordered_set<std::wstring> landing_names;
@@ -1262,7 +1255,6 @@ struct PaneLayoutControls {
 
 struct WindowViewModel {
     PaneLayoutControls layout_controls;
-    AiPanelViewModel ai_panel;   // Pulse 助手 (ai_panel_view.h)
     std::wstring window_title;
     // Multi-window M7c: with two or more windows the title bar shows this
     // window's color dot and name in place of the product name.
@@ -1541,14 +1533,9 @@ struct WindowViewModel {
     // Settings > 快捷键 (page 7): the page model's last view; the sidebar badge
     // (keys that may not work) is filled on every page.
     std::shared_ptr<const ShortcutsView> settings_shortcuts;
-    // Settings > 增强包 > AI 与 MCP (kSettingsPageAi).
-    std::shared_ptr<const AiPageView> settings_ai;
     int settings_shortcut_issues = 0;
     int settings_pack_updates = 0;   // 增强包 nav badge: packs with a newer release
     int settings_content_pack_state = 2;   // app::ContentPackState (2 = missing)
-    int settings_ai_pack_state = 2;        // app::AiPackState, the same values
-    bool settings_ai_pack_installing = false;
-    float settings_ai_pack_progress = 0.0f;   // 0..1 while installing
     float settings_scroll = 0.0f;
     bool settings_launch_on_startup = false;
     bool settings_start_in_tray = false;

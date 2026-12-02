@@ -9,7 +9,6 @@
 #include "action_files.h"
 
 #include "../app_internal.h"
-#include "../ai_cleanup_scan.h"
 #include "../app_commands.h"
 #include "../app_runtime.h"
 #include "../selection_caps.h"

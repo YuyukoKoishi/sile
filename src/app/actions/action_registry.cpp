@@ -16,8 +16,6 @@
 #include "../drive_verbs.h"
 #include "../git_ui.h"
 #include "../app_messages.h"
-#include "../ai_assistant.h"
-#include "../ai_assistant_chat.h"
 #include "../context_menu.h"
 #include "../favorites_bar.h"
 #include "../keymap.h"

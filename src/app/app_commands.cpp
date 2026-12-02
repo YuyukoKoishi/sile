@@ -67,8 +67,6 @@
 #include "session.h"
 #include "context_menu.h"
 #include "actions/action_registry.h"
-#include "ai_assistant.h"
-#include "ai_assistant_chat.h"
 #include "dup_finder.h"
 #include "system_ctx_registry.h"
 #include "new_menu_state.h"

@@ -3,7 +3,6 @@
 #include "ui_renderer_internal.h"
 #include "tab_shape.h"
 #include "window_helpers.h"
-#include "ai_panel_icons.h"
 #include "bloom_accent_picker.h"
 #include "layout_panel.h"
 #include "ui_layout_icons.h"

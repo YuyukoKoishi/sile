@@ -3,7 +3,6 @@
 // ui_pane_list.cpp — Pane, list, empty states, columns, and icons.
 #include "ui_renderer.h"
 #include "lumatext_renderer.h"
-#include "ai_list_overlay.h"
 #include "file_item_selection.h"
 #include "ui_renderer_internal.h"
 #include "../common/localization.h"

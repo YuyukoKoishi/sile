@@ -18,10 +18,7 @@
 #include "shortcut_page.h"
 #include "content_scope_mode.h"
 #include "content_pack_ui.h"
-#include "ai_pack_ui.h"
-#include "ai_settings_ui.h"
 #include "download_source_probe.h"
-#include "ai_assistant_settings.h"
 #include "update_transport.h"
 #include "../ui/ui_renderer.h"
 #include <shellapi.h>

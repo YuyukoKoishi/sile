@@ -1,7 +1,6 @@
 // Release-to-activate state for non-drag controls in the main window.
 #pragma once
 #include "../ui/ui_view_model.h"
-#include "../ui/ai_settings_view.h"
 #include "../ui/sysctx_view.h"
 
 namespace pulse::app {

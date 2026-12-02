@@ -21,7 +21,6 @@
 #include "link_pill.h"
 #include "ui_view_morph.h"
 #include "group_wheel.h"
-#include "ai_panel_view.h"
 #include "window_overview_view.h"
 #include "window_switcher_view.h"
 #include "tab_mru_view.h"
@@ -127,14 +126,6 @@ public:
     float SidebarOwnWidth(float window_width) const;
     float TitleSidebarWidth(float window_width) const;
     float TitleBrandWidth(const WindowViewModel& vm, float window_width) const;
-    // Pulse 助手 (ai_panel_view.h). Docked it is a column right of the
-    // sidebar, which folds to its rail while it is open (not persisted).
-    AiPanelView& AiPanel() { return ai_panel_; }
-    const AiPanelView& AiPanel() const { return ai_panel_; }
-    void SetAiPanel(bool open, AiPanelMode mode, bool animate);
-    float AiDockWidth(float window_width) const;
-    D2D1_RECT_F AiColumnRect(float w, float h) const;
-    D2D1_RECT_F AiFloatingArea(float w, float h) const;
     void SetSidebarWidthDip(float width) {
         sidebar_width_dip_ = std::clamp(width, kSidebarMinWidthDip, kPanelWidthMaxDip);
         sidebar_width_ = sidebar_width_dip_ * scale_;
@@ -1386,8 +1377,6 @@ private:
     int selection_actions_ = 0;
     bool sidebar_collapsed_ = false;   // effective: the user's choice or the docked assistant
     bool user_sidebar_collapsed_ = false;
-    bool ai_rail_ = false;             // docked Pulse 助手 holds the sidebar on its rail
-    AiPanelView ai_panel_;
     void ApplySidebarCollapse(bool animate);
     bool sidebar_peek_ = false;
     bool sidebar_peek_pinned_ = false;

@@ -3381,8 +3381,6 @@ inline void StyleReleaseBadge(fluent::BadgeSpec& spec, ReleaseTag tag, bool dark
 #include "settings_layout_sections.h"
 #include "settings_sysctx_layout.h"
 #include "settings_shortcuts_layout.h"
-#include "settings_ai_layout.h"
-#include "settings_assistant_layout.h"
 
 
 bool ContainsPt(const D2D1_RECT_F& rc, float x, float y) {
