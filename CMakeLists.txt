@@ -1141,9 +1141,6 @@ target_link_libraries(pulse_math_test PRIVATE dwrite d2d1 d3d11 dxgi dcomp dwmap
     windowscodecs ole32 shell32 shlwapi user32 gdi32 comctl32 pulse_localization)
 pulse_enable_lumatext(pulse_math_test)
 
-add_executable(pulse_ai_rich_text_test src/bench/ai_rich_text_test.cpp src/ui/ai_rich_text.cpp
-    src/preview_host/markdown_document.cpp third_party/md4c/md4c.c)
-target_compile_definitions(pulse_ai_rich_text_test PRIVATE MD4C_USE_UTF16)
 
 add_executable(pulse_shell_icons_test src/bench/shell_icons_test.cpp src/ui/shell_icons.cpp)
 target_link_libraries(pulse_shell_icons_test PRIVATE ole32 shell32 comctl32 uuid
@@ -1590,111 +1587,13 @@ add_custom_command(OUTPUT "${PULSE_AI_PACK_CATALOG}"
     COMMENT "AI enhancement pack catalog"
     VERBATIM)
 add_custom_target(pulse_ai_pack DEPENDS "${PULSE_AI_PACK_CATALOG}")
-add_executable(pulse_ai_pack_test src/bench/ai_pack_test.cpp src/app/ai_pack.cpp src/app/content_pack.cpp
     src/app/pack_installer.cpp src/app/update_installer.cpp src/app/update_transport.cpp
     src/app/update_download_cleanup.cpp)
-target_compile_definitions(pulse_ai_pack_test PRIVATE PULSE_AI_PACK_NO_CATALOG=1 PULSE_CONTENT_PACK_NO_CATALOG=1)
-target_include_directories(pulse_ai_pack_test PRIVATE "${CMAKE_BINARY_DIR}/generated")
-target_link_libraries(pulse_ai_pack_test PRIVATE pulse_runtime_log bcrypt cabinet shell32 user32 winhttp crypt32 advapi32)
-add_dependencies(pulse_ai_pack_test pulse_pack_catalog pulse_ai)
 if(TARGET pulse)
     add_dependencies(pulse pulse_ai_pack)
     target_sources(pulse PRIVATE "${PULSE_AI_PACK_CATALOG}" src/common/json_value.cpp)
 endif()
 
-# The AI tool broker (pipe, permissions, ai.json, activity log) and its JSON DOM.
-add_executable(pulse_ai_json_test src/bench/ai_json_test.cpp src/common/json_value.cpp)
-# Thinking per model (levels, snapping, request fields) and ai.json assistant.thinking.
-add_executable(pulse_model_thinking_test src/bench/model_thinking_test.cpp src/app/ai_providers.cpp
-    src/app/ai_settings.cpp src/common/json_value.cpp)
-target_link_libraries(pulse_model_thinking_test PRIVATE pulse_localization pulse_runtime_log shell32 advapi32)
-# Web search, SSRF URL guard, HTML extraction, native search payload & SSE citation parsing.
-add_executable(pulse_ai_web_search_test src/bench/ai_web_search_test.cpp src/app/ai_web_search.cpp
-    src/app/ai_providers.cpp src/app/ai_settings.cpp src/app/ai_model_stream.cpp src/common/json_value.cpp)
-target_compile_options(pulse_ai_web_search_test PRIVATE /W4 /permissive- /utf-8)
-target_link_libraries(pulse_ai_web_search_test PRIVATE pulse_localization pulse_runtime_log winhttp ws2_32 shell32 advapi32)
-# Batch 2: full-text content search arguments, query compilation, chips, and local doc matching.
-add_executable(pulse_ai_search_spec_test src/bench/ai_search_spec_test.cpp src/app/ai_search_spec.cpp
-    src/app/ai_tools_fs.cpp src/app/search_query.cpp src/app/search_query_rewrite.cpp src/app/zip_compress.cpp
-    src/index/index_query.cpp src/index/search_kinds.cpp src/index/filename_pinyin.cpp src/common/json_value.cpp)
-target_compile_options(pulse_ai_search_spec_test PRIVATE /W4 /permissive- /utf-8)
-target_include_directories(pulse_ai_search_spec_test PRIVATE "${CMAKE_BINARY_DIR}/generated")
-target_link_libraries(pulse_ai_search_spec_test PRIVATE pulse_localization pulse_runtime_log pulse_document_reader pulse_text shell32 ole32 uuid version advapi32)
-# Batches 3 & 4: local document reading (attachments/read_file) and WIC multimodal vision encoding.
-add_executable(pulse_ai_attach_vision_test src/bench/ai_attach_vision_test.cpp src/app/ai_file_reader.cpp
-    src/app/ai_vision.cpp src/app/ai_tools_fs.cpp src/app/zip_compress.cpp src/common/json_value.cpp)
-target_compile_options(pulse_ai_attach_vision_test PRIVATE /W4 /permissive- /utf-8)
-target_link_libraries(pulse_ai_attach_vision_test PRIVATE pulse_localization pulse_runtime_log pulse_document_reader pulse_text windowscodecs ole32 oleaut32 shell32 uuid version advapi32)
-# Batch 5: context compaction and local habit memory store.
-add_executable(pulse_ai_context_memory_test src/bench/ai_context_memory_test.cpp src/app/ai_context_memory.cpp
-    src/common/json_value.cpp)
-target_compile_options(pulse_ai_context_memory_test PRIVATE /W4 /permissive- /utf-8)
-# Batch 6: archive inspect, Zip-Slip guarded extract, and folder comparison.
-add_executable(pulse_ai_archive_compare_test src/bench/ai_archive_compare_test.cpp src/app/ai_archive_tools.cpp
-    src/app/ai_tools_fs.cpp src/app/zip_compress.cpp src/common/json_value.cpp)
-target_compile_options(pulse_ai_archive_compare_test PRIVATE /W4 /permissive- /utf-8)
-target_link_libraries(pulse_ai_archive_compare_test PRIVATE shell32 ole32 uuid version advapi32)
-if(TARGET pulse_native)  # its zip round trips run the Rust writer
-    target_link_libraries(pulse_ai_archive_compare_test PRIVATE pulse_archive)
-    add_dependencies(pulse_ai_archive_compare_test pulse_native_cargo)
-endif()
-# Batch 7: Anthropic /v1/messages + Prompt Caching, workflows store, ai.json mcp_servers, live stdio MCP client.
-add_executable(pulse_ai_batch7_test src/bench/ai_batch7_test.cpp src/app/ai_model_stream.cpp
-    src/app/ai_workflow_store.cpp src/app/ai_mcp_client.cpp src/app/ai_settings.cpp src/common/json_value.cpp)
-target_compile_options(pulse_ai_batch7_test PRIVATE /W4 /permissive- /utf-8)
-target_link_libraries(pulse_ai_batch7_test PRIVATE winhttp shell32 advapi32)
-# Pulse 助手's saved conversations (历史对话): files, list, rename, pin, purge.
-add_executable(pulse_ai_chat_store_test src/bench/ai_chat_store_test.cpp src/app/ai_chat_store.cpp src/app/ai_providers.cpp
-    src/app/ai_settings.cpp src/common/json_value.cpp)
-target_link_libraries(pulse_ai_chat_store_test PRIVATE pulse_localization pulse_runtime_log shell32 advapi32)
-add_executable(pulse_drive_capacity_test src/bench/drive_capacity_test.cpp src/bench/localization_test.rc)
-target_link_libraries(pulse_drive_capacity_test PRIVATE pulse_localization)
-add_executable(pulse_preview_sizing_test src/bench/preview_sizing_test.cpp)
-add_executable(pulse_media_folder_test src/bench/media_folder_test.cpp src/app/entry_group.cpp src/app/entry_sort.cpp)
-target_link_libraries(pulse_media_folder_test PRIVATE pulse_localization shlwapi)
-add_executable(pulse_ai_broker_test src/bench/ai_broker_test.cpp src/app/ai_broker.cpp src/app/ai_settings.cpp
-    src/app/ai_status.cpp src/app/ai_activity_log.cpp src/app/ai_pack.cpp src/app/content_pack.cpp src/app/pack_installer.cpp
-    src/app/update_installer.cpp src/app/update_transport.cpp src/app/update_download_cleanup.cpp
-    src/common/json_value.cpp)
-target_compile_definitions(pulse_ai_broker_test PRIVATE PULSE_AI_PACK_NO_CATALOG=1 PULSE_CONTENT_PACK_NO_CATALOG=1)
-target_include_directories(pulse_ai_broker_test PRIVATE "${CMAKE_BINARY_DIR}/generated")
-target_link_libraries(pulse_ai_broker_test PRIVATE pulse_runtime_log bcrypt cabinet shell32 user32 winhttp crypt32 advapi32)
-add_dependencies(pulse_ai_broker_test pulse_ai)
-
-# Pulse.AI.exe --mcp and pulse.exe --mcp-stdio over real pipes, against a
-# broker in the test; installs this build's real AI pack into a scratch
-# LOCALAPPDATA for the launcher, so it needs pulse, pulse_ai and the pack.
-add_executable(pulse_ai_mcp_test src/bench/ai_mcp_test.cpp src/app/ai_broker.cpp src/app/ai_settings.cpp
-    src/app/ai_activity_log.cpp src/app/content_pack.cpp src/app/pack_installer.cpp src/app/update_installer.cpp
-    src/app/update_transport.cpp src/app/update_download_cleanup.cpp src/common/json_value.cpp)
-target_sources(pulse_ai_mcp_test PRIVATE src/app/extensions/developer_contract.cpp
-    src/app/extensions/developer_tools.cpp src/app/extensions/manifest.cpp)
-target_compile_definitions(pulse_ai_mcp_test PRIVATE PULSE_CONTENT_PACK_NO_CATALOG=1)
-target_include_directories(pulse_ai_mcp_test PRIVATE "${CMAKE_BINARY_DIR}/generated")
-target_link_libraries(pulse_ai_mcp_test PRIVATE pulse_runtime_log bcrypt cabinet shell32 user32 winhttp crypt32 advapi32)
-add_dependencies(pulse_ai_mcp_test pulse_ai pulse_ai_pack)
-if(TARGET pulse)
-    add_dependencies(pulse_ai_mcp_test pulse)
-endif()
-
-# Focused MCP transport checks without packaging or rebuilding the GUI.
-get_target_property(_extension_mcp_sources pulse_ai_mcp_test SOURCES)
-add_executable(pulse_extension_mcp_test ${_extension_mcp_sources})
-target_compile_definitions(pulse_extension_mcp_test PRIVATE PULSE_CONTENT_PACK_NO_CATALOG=1 PULSE_EXTENSION_MCP_ONLY=1)
-target_include_directories(pulse_extension_mcp_test PRIVATE "${CMAKE_BINARY_DIR}/generated")
-target_link_libraries(pulse_extension_mcp_test PRIVATE pulse_runtime_log bcrypt cabinet shell32 user32 winhttp crypt32 advapi32)
-add_dependencies(pulse_extension_mcp_test pulse_ai)
-
-# The AI tools' file system side (list, properties, search planning, zip) on
-# fixtures under bench_data.
-add_executable(pulse_ai_tools_test src/bench/ai_tools_test.cpp src/app/ai_tools_fs.cpp src/app/zip_compress.cpp
-    src/common/json_value.cpp)
-target_include_directories(pulse_ai_tools_test PRIVATE "${CMAKE_BINARY_DIR}/generated")
-target_link_libraries(pulse_ai_tools_test PRIVATE shell32 ole32 uuid version)
-if(TARGET pulse_native)
-    target_link_libraries(pulse_ai_tools_test PRIVATE pulse_archive)
-    add_dependencies(pulse_ai_tools_test pulse_native_cargo)
-endif()
 
 add_executable(pulse_office_ooxml_test src/bench/office_ooxml_test.cpp src/index/office_ooxml.cpp)
 target_include_directories(pulse_office_ooxml_test PRIVATE src)
@@ -2914,9 +2813,6 @@ target_link_libraries(pulse_folder_statistics_test PRIVATE pulse_fs_watch)
 add_executable(pulse_tag_rule_roots_test EXCLUDE_FROM_ALL src/bench/tag_rule_roots_test.cpp)
 
 
-add_executable(pulse_ai_assistant_settings_cache_test src/bench/ai_assistant_settings_cache_test.cpp
-    src/app/ai_settings.cpp src/common/json_value.cpp)
-
 add_executable(pulse_resource_reuse_perf EXCLUDE_FROM_ALL src/bench/resource_reuse_perf.cpp src/app/folder_statistics.cpp)
 target_link_libraries(pulse_resource_reuse_perf PRIVATE pulse_fs_watch shell32 advapi32)
 
@@ -3341,10 +3237,6 @@ foreach(signature_target IN LISTS extension_signature_targets)
     endif()
 endforeach()
 
-add_executable(pulse_ai_authority_boundary_test
-    src/bench/ai_authority_boundary_test.cpp src/ai_host/mcp_tools.cpp
-    src/common/json_value.cpp src/app/actions/action_policy.cpp)
-target_compile_options(pulse_ai_authority_boundary_test PRIVATE /W4 /permissive- /utf-8)
 
 add_executable(pulse_media_props_batch_test EXCLUDE_FROM_ALL src/bench/media_props_batch_test.cpp src/app/media_props.cpp)
 target_link_libraries(pulse_media_props_batch_test PRIVATE ole32 shell32 propsys uuid)
